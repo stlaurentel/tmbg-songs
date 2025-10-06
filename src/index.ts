@@ -47,17 +47,24 @@ function extract_album(html: string): string | null {
     return album_name?.text.trim() ?? null;
 }
 
-const program = pipe(
-    rand_song,
-    Effect.map(({ url, html }) => ({ url, name: extract_name(html), album: extract_album(html) })),
-    Effect.tap(({ url, name, album }) =>
-        Effect.sync(() => {
-            console.log(`Song!!`);
-            console.log(`URL: ${url}`);
-            console.log(`Song name: ${name}`);
-            console.log(`Album: ${album}`);
-        })
-    )
-);
+export async function get_random_song() {
+    const program = pipe(
+        rand_song,
+        Effect.map(({ url, html }) => ({ url, name: extract_name(html), album: extract_album(html) })),
+        Effect.tap(({ url, name, album }) =>
+            Effect.sync(() => {
+                console.log(`Song!!`);
+                console.log(`URL: ${url}`);
+                console.log(`Song name: ${name}`);
+                console.log(`Album: ${album}`);
+                return {
+                    "song": name,
+                    "album": album,
+                    "url": url
+                };
+            })
+        )
+    );
 
-Effect.runPromise(program);
+    return await Effect.runPromise(program);
+}
